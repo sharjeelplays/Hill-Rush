@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Hill Rush — Physics Hill Climbing Game</title>
+    <script src="https://www.youtube.com/game_api/v1"></script>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- SPLASH SCREEN -->
+      <div id="splash-screen" class="screen active">
+        <div class="splash-spotlights"></div>
+        <div class="splash-content">
+          <div class="checkered-flag" aria-hidden="true">🏁</div>
+          <h1 class="game-logo">HILL<br />RUSH</h1>
+          <div class="loading-label">LOADING...</div>
+        </div>
+        <div class="splash-footer">HTML5 PHYSICS EDITION</div>
+      </div>
+
+      <!-- MAIN MENU SCREEN -->
+      <div id="menu-screen" class="screen">
+        <div class="menu-bg"></div>
+
+        <!-- Top Persistent Currency & Utility Bar -->
+        <header class="top-bar">
+          <div class="currency-group">
+            <div class="currency-pill">
+              <span class="coin-badge">5</span>
+              <span id="menu-coins" class="currency-val">5 000</span>
+            </div>
+            <div class="currency-pill">
+              <span class="gem-badge">◆</span>
+              <span id="menu-gems" class="currency-val">5</span>
+            </div>
+          </div>
+          <div class="utility-buttons">
+            <button id="btn-trophy" class="icon-btn" title="Records & Stats" aria-label="Records">🏆</button>
+            <button id="btn-settings" class="icon-btn" title="Settings" aria-label="Settings">⚙️</button>
+          </div>
+        </header>
+
+        <!-- Center Content Area -->
+        <main class="menu-main">
+          <h2 id="menu-section-title" class="section-title">VEHICLE</h2>
+
+          <!-- STAGE CAROUSEL -->
+          <div id="panel-stage" class="menu-panel">
+            <div id="stage-carousel" class="carousel-track"></div>
+          </div>
+
+          <!-- VEHICLE CAROUSEL -->
+          <div id="panel-vehicle" class="menu-panel active" style="flex-direction:column;gap:8px;">
+            <div class="filter-pills">
+              <button class="filter-pill active" data-filter="all">ALL (12)</button>
+              <button class="filter-pill" data-filter="car">CARS (6)</button>
+              <button class="filter-pill" data-filter="bike">BIKES (6)</button>
+            </div>
+            <div id="vehicle-carousel" class="carousel-track"></div>
+          </div>
+
+          <!-- TUNE UPGRADES -->
+          <div id="panel-tune" class="menu-panel">
+            <div id="tune-grid" class="tune-grid"></div>
+          </div>
+
+          <!-- SHOP -->
+          <div id="panel-shop" class="menu-panel">
+            <div class="shop-grid">
+              <div class="shop-card">
+                <div class="shop-badge">EARN TO UNLOCK</div>
+                <div class="shop-icon">🏁</div>
+                <div class="shop-title">PURE PROGRESSION</div>
+                <p class="shop-desc">All 57 levels, 6 cars, 6 bikes, and upgrades are unlocked strictly with coins earned on the hills!</p>
+              </div>
+              <div class="shop-card">
+                <div class="shop-badge">POWER-UP</div>
+                <div class="shop-icon">🚀</div>
+                <div class="shop-title">NITRO BOOSTER</div>
+                <p class="shop-desc">Owned: <strong id="shop-boosters-count">1</strong>. Boosts speed &amp; climbing power.</p>
+                <button id="btn-buy-booster" class="action-btn blue">30 ◆</button>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- Bottom 5-Tab Arcade Navigation -->
+        <nav class="bottom-nav" aria-label="Main Navigation">
+          <button class="nav-tab" data-tab="shop">
+            <span class="nav-icon">🛒</span>
+            <span class="nav-label">SHOP</span>
+          </button>
+          <button class="nav-tab" data-tab="stage">
+            <span class="nav-icon">⛰️</span>
+            <span class="nav-label">STAGE</span>
+          </button>
+          <button class="nav-tab active" data-tab="vehicle">
+            <span class="nav-icon">🚙</span>
+            <span class="nav-label">VEHICLE</span>
+          </button>
+          <button class="nav-tab" data-tab="tune">
+            <span class="nav-icon">🔧</span>
+            <span class="nav-label">TUNE</span>
+          </button>
+          <button id="btn-start-game" class="nav-tab start-btn">
+            <span class="nav-icon">▶</span>
+            <span class="nav-label">START</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- GAMEPLAY SCREEN -->
+      <div id="game-screen" class="screen">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- HUD Top -->
+        <div class="hud-top">
+          <div class="hud-left">
+            <div class="fuel-row">
+              <span class="fuel-icon">⛽</span>
+              <div class="fuel-track">
+                <div id="hud-fuel-fill" class="fuel-fill"></div>
+              </div>
+            </div>
+            <div class="hud-stat-row">
+              <span class="coin-badge small">5</span>
+              <span id="hud-coins" class="hud-num">0</span>
+            </div>
+            <div class="hud-stat-row">
+              <span class="gem-badge small">◆</span>
+              <span id="hud-gems" class="hud-num">0</span>
+            </div>
+          </div>
+
+          <div class="hud-center">
+            <div class="distance-readout"><span id="hud-dist">0</span>m</div>
+            <div class="progress-bar-wrap">
+              <div class="progress-line"></div>
+              <div id="hud-progress-car" class="progress-marker">🚙</div>
+              <div id="hud-progress-best" class="progress-best" title="Personal Best">👑</div>
+              <div class="progress-goal" title="Level Goal">🚩</div>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div class="hud-targets">
+              <div class="target-line">🚩 <span id="hud-goal">200</span>m</div>
+              <div class="target-line">👑 <span id="hud-best">0</span>m</div>
+              <div class="target-line" style="color:#fde047;">⏱ <span id="hud-finish-timer">05:00</span></div>
+            </div>
+            <button id="btn-pause" class="pause-btn" aria-label="Pause Game">⏸</button>
+          </div>
+        </div>
+
+        <!-- HUD Bottom Gauges & Pedals -->
+        <div class="hud-bottom">
+          <button id="pedal-brake" class="pedal-btn brake" aria-label="Brake">
+            <div class="pedal-holes">
+              <span></span><span></span><span></span>
+              <span></span><span></span><span></span>
+            </div>
+            <div class="pedal-text">BRAKE</div>
+          </button>
+
+          <div class="gauges-center">
+            <div class="dial-gauge">
+              <svg viewBox="0 0 100 70" class="dial-svg">
+                <path d="M 14 58 A 36 36 0 1 1 86 58" fill="none" stroke="#334155" stroke-width="8" />
+                <path d="M 68 20 A 36 36 0 0 1 86 58" fill="none" stroke="#ef4444" stroke-width="8" />
+                <line id="needle-rpm" x1="50" y1="54" x2="20" y2="54" stroke="#ef4444" stroke-width="4" stroke-linecap="round" />
+                <circle cx="50" cy="54" r="5" fill="#cbd5e1" />
+              </svg>
+              <div class="dial-label">RPM</div>
+            </div>
+            <div class="dial-gauge">
+              <svg viewBox="0 0 100 70" class="dial-svg">
+                <path d="M 14 58 A 36 36 0 1 1 86 58" fill="none" stroke="#334155" stroke-width="8" />
+                <path d="M 68 20 A 36 36 0 0 1 86 58" fill="none" stroke="#38bdf8" stroke-width="8" />
+                <line id="needle-boost" x1="50" y1="54" x2="20" y2="54" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
+                <circle cx="50" cy="54" r="5" fill="#cbd5e1" />
+              </svg>
+              <div class="dial-label">BOOST</div>
+            </div>
+          </div>
+
+          <button id="pedal-gas" class="pedal-btn gas" aria-label="Gas">
+            <div class="pedal-holes">
+              <span></span><span></span>
+              <span></span><span></span>
+              <span></span><span></span>
+            </div>
+            <div class="pedal-text">GAS</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- GAME OVER / SUMMARY OVERLAY -->
+      <div id="gameover-overlay" class="overlay hidden">
+        <div class="gameover-layout">
+          <div class="polaroid-card">
+            <img id="polaroid-img" alt="Run snapshot" />
+            <div class="polaroid-caption">
+              <div class="polaroid-logo">HILL RUSH</div>
+              <div class="polaroid-meta">
+                <span id="polaroid-dist">0m</span>
+                <span id="polaroid-stage">IN COUNTRYSIDE</span>
+              </div>
+            </div>
+          </div>
+          <div class="summary-details">
+            <h2 id="gameover-reason" class="gameover-title">OUT OF FUEL</h2>
+            <div class="summary-stats">
+              <div class="sum-row">👑 <span id="sum-record">DISTANCE: 0m</span></div>
+              <div class="sum-row gem-text">◆ <span id="sum-gems">+0 GEMS</span></div>
+              <div class="sum-row gold-text">🪙 <span id="sum-coins">+0 COINS</span></div>
+            </div>
+            <div class="tricks-grid">
+              <span id="sum-air">0x AIR TIME</span>
+              <span id="sum-backflip">0x BACK FLIP</span>
+              <span id="sum-flip">0x FLIP</span>
+              <span id="sum-neck">0x NECK FLIP</span>
+            </div>
+            <button id="btn-continue" class="continue-btn">TOUCH TO CONTINUE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GENERIC MODAL (UNLOCK / UPGRADE / PAUSE / SETTINGS / RECORDS) -->
+      <div id="modal-overlay" class="overlay hidden">
+        <div class="modal-box">
+          <div class="modal-header">
+            <h3 id="modal-title">TITLE</h3>
+            <button id="modal-close" class="modal-close-btn" aria-label="Close">✕</button>
+          </div>
+          <div id="modal-body" class="modal-body"></div>
+          <div id="modal-footer" class="modal-footer"></div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
