@@ -40,7 +40,7 @@ export const ytPlayables = {
 
   onAudioChange(cb) {
     try {
-      if (this.isAvailable && window.ytgame.system?.onAudioEnabledChange) {
+      if (this.inPlayablesEnv && window.ytgame.system?.onAudioEnabledChange) {
         window.ytgame.system.onAudioEnabledChange((enabled) => cb(Boolean(enabled)));
       }
     } catch {

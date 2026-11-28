@@ -37,8 +37,8 @@ class SoundManager {
   }
 
   startMenuMusic() {
-    if (this.muted || this.menuMusicActive) return;
     this.init();
+    if (this.muted || this.menuMusicActive) return;
     if (!this.ctx) return;
     this.stopEngine();
     this.menuMusicActive = true;
@@ -58,7 +58,7 @@ class SoundManager {
       const bGain = this.ctx.createGain();
       bOsc.type = 'triangle';
       bOsc.frequency.setValueAtTime(bassNotes[idx], now);
-      bGain.gain.setValueAtTime(0.055, now);
+      bGain.gain.setValueAtTime(0.14, now);
       bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
       bOsc.connect(bGain);
       bGain.connect(this.ctx.destination);
@@ -72,7 +72,7 @@ class SoundManager {
         const lGain = this.ctx.createGain();
         lOsc.type = 'sine';
         lOsc.frequency.setValueAtTime(lead, now);
-        lGain.gain.setValueAtTime(0.032, now);
+        lGain.gain.setValueAtTime(0.08, now);
         lGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
         lOsc.connect(lGain);
         lGain.connect(this.ctx.destination);
@@ -110,7 +110,7 @@ class SoundManager {
     this.engineSubOsc.frequency.setValueAtTime(28, now);
 
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(240, now);
+    filter.frequency.setValueAtTime(420, now);
 
     this.engineGain.gain.setValueAtTime(0, now);
 
@@ -135,7 +135,7 @@ class SoundManager {
     const baseFreq = 42 + rpmRatio * 95;
     this.engineOsc.frequency.setTargetAtTime(baseFreq, now, 0.04);
     this.engineSubOsc.frequency.setTargetAtTime(baseFreq * 0.5, now, 0.04);
-    const targetGain = throttleActive ? 0.075 + rpmRatio * 0.05 : 0.03 + rpmRatio * 0.025;
+    const targetGain = throttleActive ? 0.16 + rpmRatio * 0.09 : 0.07 + rpmRatio * 0.04;
     this.engineGain.gain.setTargetAtTime(targetGain, now, 0.06);
   }
 
@@ -156,7 +156,7 @@ class SoundManager {
     this.engineRunning = false;
   }
 
-  playTone(freq, duration, type = 'sine', volume = 0.14, slideTo = null) {
+  playTone(freq, duration, type = 'sine', volume = 0.24, slideTo = null) {
     if (this.muted) return;
     this.init();
     if (!this.ctx) return;
@@ -216,7 +216,7 @@ class SoundManager {
   }
 
   playClick() {
-    this.playTone(620, 0.05, 'triangle', 0.08, 420);
+    this.playTone(620, 0.05, 'triangle', 0.18, 420);
   }
 }
 

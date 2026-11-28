@@ -763,3 +763,6 @@ window.addEventListener('load', async () => {
   splashScreen.addEventListener('click', finishSplash);
   setTimeout(finishSplash, 1100);
 });
+
+window.addEventListener('pointerdown', () => sound.init(), { passive: true });
+window.addEventListener('keydown', () => sound.init(), { passive: true });
