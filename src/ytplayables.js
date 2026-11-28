@@ -29,8 +29,8 @@ export const ytPlayables = {
 
   isAudioEnabled() {
     try {
-      if (this.isAvailable && window.ytgame.system?.isAudioEnabled) {
-        return window.ytgame.system.isAudioEnabled();
+      if (this.inPlayablesEnv && window.ytgame.system?.isAudioEnabled) {
+        return window.ytgame.system.isAudioEnabled() !== false;
       }
     } catch {
       // Ignore

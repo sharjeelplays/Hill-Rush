@@ -126,6 +126,7 @@ class SoundManager {
 
   updateEngine(rpmRatio, throttleActive) {
     if (!this.ctx || !this.engineRunning || !this.engineGain) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     const now = this.ctx.currentTime;
     if (this.muted) {
       this.engineGain.gain.setTargetAtTime(0, now, 0.05);
@@ -159,6 +160,7 @@ class SoundManager {
     if (this.muted) return;
     this.init();
     if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
