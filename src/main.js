@@ -388,10 +388,10 @@ function resizeCanvas() {
 }
 
 function startRun() {
-  sound.init();
-  sound.startEngine();
   const stage = STAGES.find((s) => s.id === appState.selectedStage) || STAGES[0];
   const vehicle = VEHICLES.find((v) => v.id === appState.selectedVehicle) || VEHICLES[0];
+  sound.init();
+  sound.startEngine(vehicle.id);
   const best = appState.records[stage.id] || 0;
 
   showScreen(gameScreen);
@@ -399,7 +399,12 @@ function startRun() {
   resizeCanvas();
 
   renderer = new GameRenderer(canvas);
-  const prevPlayTime = appState.stagePlayTime[stage.id] || 0;
+  let prevPlayTime = appState.stagePlayTime[stage.id] || 0;
+  if (appState.completedStages.includes(stage.id) || prevPlayTime >= stage.requiredPlayTimeSec) {
+    prevPlayTime = 0;
+    appState.stagePlayTime[stage.id] = 0;
+    saveState(appState);
+  }
   sim = new GameSimulation(stage, vehicle, appState.upgrades[vehicle.id], best, appState.boosters, prevPlayTime);
 
   sim.onCoin = (val) => sound.playCoin(val);
@@ -412,6 +417,7 @@ function startRun() {
     if (!appState.completedStages.includes(stage.id)) {
       appState.completedStages.push(stage.id);
     }
+    appState.stagePlayTime[stage.id] = 0;
     appState.boosters += prize.boosters || 0;
     const idx = STAGES.findIndex((s) => s.id === stage.id);
     if (idx >= 0 && idx + 1 < STAGES.length) {

@@ -16,13 +16,14 @@ export class GameSimulation {
 
     this.torquePower = vehicle.baseTorque * (1 + (engLvl - 1) * 0.085);
     this.maxSpeedPx = (vehicle.maxSpeed + (engLvl - 1) * 1.5) * PIXELS_PER_METER;
-    // Livelier suspension spring & tuned damping for visible up-and-down travel
-    this.springK = (145 + (suspLvl - 1) * 9) * vehicle.baseSuspension;
-    this.damperC = 22 + (suspLvl - 1) * 1.4;
+    // Suspension upgrades increase shock travel & progressive rebound damping (plush absorption, zero unwanted jumps)
+    this.suspLvl = suspLvl;
+    this.springK = (140 + (suspLvl - 1) * 6.5) * vehicle.baseSuspension;
+    this.damperC = 20 + (suspLvl - 1) * 2.1;
     this.tireGrip = vehicle.baseGrip * (1 + (tireLvl - 1) * 0.065) * stage.grip;
     this.awdFactor = Math.min(1, vehicle.baseAwd + (awdLvl - 1) * 0.05);
 
-    this.restLen = 18;
+    this.restLen = 16 + Math.min(9, (suspLvl - 1) * 0.68);
     const gravityPx = this.stage.gravity * PIXELS_PER_METER * 1.95;
     // Exact static equilibrium compression so vehicle spawns resting calmly without bouncing
     const eqComp = Math.min(
@@ -240,7 +241,9 @@ export class GameSimulation {
           w.state.worldX = maxWheelX;
           w.state.worldY = groundY - w.radius;
 
-          const normalForce = Math.max(0, this.springK * comp + this.damperC * compVel * 0.16);
+          // Asymmetric shock absorber: softer on compression (smooth dip), firmer on rebound (absorbs without kicking/jumping)
+          const dampMul = compVel >= 0 ? 0.14 : 0.24 + (this.suspLvl - 1) * 0.008;
+          const normalForce = Math.max(0, this.springK * comp + this.damperC * compVel * dampMul);
           wheelForces[w.key] = normalForce;
 
           const slope = this.terrain.getSlopeAngle(maxWheelX);
