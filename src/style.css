@@ -675,7 +675,8 @@ body,
 
 .pedal-text {
   font-weight: 900;
-  font-size: 0.85rem;
+  font-size: clamp(0.6rem, 1.5vw, 0.78rem);
+  letter-spacing: 0.2px;
   color: #1e293b;
 }
 
@@ -898,4 +899,28 @@ body,
   background: #facc15;
   color: #0f172a;
   border-color: #fef08a;
+}
+
+.gameover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+.gameover-actions .continue-btn {
+  margin-top: 0;
+  flex: 1 1 130px;
+}
+.continue-btn.alt {
+  background: linear-gradient(180deg, #facc15, #eab308);
+  border-color: #fef08a;
+  color: #111827;
+}
+.continue-btn.menu-sec {
+  background: linear-gradient(180deg, #64748b, #475569);
+  border-color: #cbd5e1;
+  color: #ffffff;
+}
+.hidden {
+  display: none !important;
 }

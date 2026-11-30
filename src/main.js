@@ -7,6 +7,7 @@ import { GameRenderer, drawVehicleThumbnail } from './renderer.js';
 
 let appState = loadState();
 let platformAudioEnabled = ytPlayables.isAudioEnabled();
+sound.setVolume(typeof appState.volume === 'number' ? appState.volume : 0.8);
 sound.setMuted(appState.muted || !platformAudioEnabled);
 
 let activeTab = 'vehicle';
@@ -172,7 +173,7 @@ function renderStageCarousel() {
     if (!unlocked) {
       const lock = document.createElement('div');
       lock.className = 'lock-overlay';
-      lock.innerHTML = `<div>🔒</div><div>🪙 ${formatNumber(stage.cost)}</div>`;
+      lock.innerHTML = `<div>🔒</div><div style="font-size:0.8rem;">COMPLETE LVL ${idx}</div>`;
       preview.appendChild(lock);
     }
 
@@ -195,7 +196,8 @@ function renderStageCarousel() {
         sectionTitleEl.textContent = stage.name;
         renderStageCarousel();
       } else {
-        openUnlockModal('stage', stage);
+        const prevName = idx > 0 ? STAGES[idx - 1].name : 'previous level';
+        openInfoModal('LEVEL LOCKED', `Complete <strong>Level ${idx}: ${prevName}</strong> to unlock <strong>${stage.name}</strong>!`);
       }
     });
 
@@ -521,6 +523,24 @@ function handleGameOver(reason) {
   sumFlip.textContent = `${sim.frontFlipCount}x FLIP`;
   sumNeck.textContent = `${sim.neckFlipCount}x NECK FLIP`;
 
+  const nextBtn = document.getElementById('btn-next-level');
+  const againBtn = document.getElementById('btn-play-again');
+  const contBtn = document.getElementById('btn-continue');
+  const stageIdx = STAGES.findIndex((s) => s.id === stage.id);
+  const hasNext = stageIdx >= 0 && stageIdx + 1 < STAGES.length;
+
+  if (sim.stageCompleted) {
+    nextBtn.classList.toggle('hidden', !hasNext);
+    againBtn.classList.remove('hidden');
+    contBtn.textContent = 'MENU';
+    contBtn.classList.add('menu-sec');
+  } else {
+    nextBtn.classList.add('hidden');
+    againBtn.classList.remove('hidden');
+    contBtn.textContent = 'MENU';
+    contBtn.classList.add('menu-sec');
+  }
+
   setTimeout(() => {
     gameOverOverlay.classList.remove('hidden');
   }, 550);
@@ -550,6 +570,23 @@ document.getElementById('btn-start-game').addEventListener('click', startRun);
 document.getElementById('btn-continue').addEventListener('click', () => {
   sound.playClick();
   exitToMenu();
+});
+
+document.getElementById('btn-play-again').addEventListener('click', () => {
+  sound.playClick();
+  startRun();
+});
+
+document.getElementById('btn-next-level').addEventListener('click', () => {
+  sound.playClick();
+  if (sim) {
+    const idx = STAGES.findIndex((s) => s.id === sim.stage.id);
+    if (idx >= 0 && idx + 1 < STAGES.length) {
+      appState.selectedStage = STAGES[idx + 1].id;
+      saveState(appState);
+    }
+  }
+  startRun();
 });
 
 document.getElementById('btn-pause').addEventListener('click', () => {
@@ -619,9 +656,17 @@ document.getElementById('btn-trophy').addEventListener('click', () => {
 
 document.getElementById('btn-settings').addEventListener('click', () => {
   sound.playClick();
+  const volPct = Math.round((typeof appState.volume === 'number' ? appState.volume : 0.8) * 100);
   openModal(
     'SETTINGS',
-    `<p><strong>Desktop Controls:</strong> Arrow Keys (Left/Right) or A / D to Brake &amp; Gas. Space/P to Pause.</p>
+    `<div style="margin-bottom:14px;text-align:left;background:rgba(15,23,42,0.5);padding:10px 12px;border-radius:8px;">
+       <div style="display:flex;justify-content:space-between;font-weight:900;margin-bottom:6px;">
+         <span>VOLUME</span>
+         <span id="vol-label">${volPct}%</span>
+       </div>
+       <input id="vol-slider" type="range" min="0" max="100" value="${volPct}" style="width:100%;accent-color:#facc15;cursor:pointer;" />
+     </div>
+     <p><strong>Desktop Controls:</strong> Arrow Keys (Left/Right) or A / D to Brake &amp; Gas. Space/P to Pause.</p>
      <p style="margin-top:8px;"><strong>Mobile Controls:</strong> Touch &amp; hold BRAKE and GAS pedals.</p>`,
     [
       {
@@ -639,6 +684,7 @@ document.getElementById('btn-settings').addEventListener('click', () => {
         cls: 'gold',
         onClick: () => {
           appState = resetState();
+          sound.setVolume(appState.volume);
           updateCurrencies();
           switchTab(activeTab);
           closeModal();
@@ -646,6 +692,17 @@ document.getElementById('btn-settings').addEventListener('click', () => {
       },
     ]
   );
+  const slider = document.getElementById('vol-slider');
+  const label = document.getElementById('vol-label');
+  if (slider && label) {
+    slider.addEventListener('input', () => {
+      const v = Number(slider.value) / 100;
+      label.textContent = `${slider.value}%`;
+      appState.volume = v;
+      sound.setVolume(v);
+      saveState(appState);
+    });
+  }
 });
 
 // Pedal Touch & Mouse Controls

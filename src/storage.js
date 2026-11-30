@@ -21,6 +21,7 @@ export function createDefaultState() {
     completedStages: [],
     upgrades,
     muted: false,
+    volume: 0.8,
     totalFlips: 0,
     totalRuns: 0,
   };

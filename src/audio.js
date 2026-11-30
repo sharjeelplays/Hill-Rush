@@ -2,6 +2,8 @@ class SoundManager {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    this.volume = 0.8;
+    this.masterGain = null;
     this.engineOsc = null;
     this.engineGain = null;
     this.engineSubOsc = null;
@@ -24,10 +26,23 @@ class SoundManager {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
     this.ctx = new AudioCtx();
+    this.masterGain = this.ctx.createGain();
+    this.masterGain.gain.setValueAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime);
+    this.masterGain.connect(this.ctx.destination);
+  }
+
+  setVolume(vol) {
+    this.volume = Math.max(0, Math.min(1, vol));
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setTargetAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime, 0.03);
+    }
   }
 
   setMuted(muted) {
     this.muted = muted;
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setTargetAtTime(muted ? 0 : this.volume, this.ctx.currentTime, 0.03);
+    }
     if (muted) {
       if (this.engineGain && this.ctx) {
         this.engineGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
@@ -61,7 +76,7 @@ class SoundManager {
       bGain.gain.setValueAtTime(0.14, now);
       bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
       bOsc.connect(bGain);
-      bGain.connect(this.ctx.destination);
+      bGain.connect((this.masterGain || this.ctx.destination));
       bOsc.start(now);
       bOsc.stop(now + 0.2);
 
@@ -75,7 +90,7 @@ class SoundManager {
         lGain.gain.setValueAtTime(0.08, now);
         lGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
         lOsc.connect(lGain);
-        lGain.connect(this.ctx.destination);
+        lGain.connect((this.masterGain || this.ctx.destination));
         lOsc.start(now);
         lOsc.stop(now + 0.17);
       }
@@ -117,7 +132,7 @@ class SoundManager {
     this.engineOsc.connect(filter);
     this.engineSubOsc.connect(filter);
     filter.connect(this.engineGain);
-    this.engineGain.connect(this.ctx.destination);
+    this.engineGain.connect((this.masterGain || this.ctx.destination));
 
     this.engineOsc.start();
     this.engineSubOsc.start();
@@ -172,7 +187,7 @@ class SoundManager {
     gain.gain.setValueAtTime(volume, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect((this.masterGain || this.ctx.destination));
     osc.start(now);
     osc.stop(now + duration);
   }
