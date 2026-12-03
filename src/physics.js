@@ -76,6 +76,8 @@ export class GameSimulation {
     this.rpm = 0.12;
     this.boost = 0;
     this.boostersAvailable = boostersAvailable;
+    this.nitroTimer = 0;
+    this.onNitro = null;
     this.coinsCollected = 0;
     this.gemsCollected = 0;
     this.distanceMeters = 0;
@@ -114,6 +116,17 @@ export class GameSimulation {
     this.onTrick = null;
     this.onLevelComplete = null;
     this.onGameOver = null;
+  }
+
+  activateNitro() {
+    if (this.gameOver || this.nitroTimer > 0 || this.boostersAvailable <= 0 || this.fuel <= 0) {
+      return false;
+    }
+    this.boostersAvailable -= 1;
+    this.nitroTimer = 3.0;
+    this.addPopup('NITRO BOOST!', 'MAX POWER', '#38bdf8');
+    if (this.onNitro) this.onNitro();
+    return true;
   }
 
   addPopup(title, subtitle, color = '#ffffff') {
@@ -181,7 +194,11 @@ export class GameSimulation {
     const targetRpm = gas ? 0.92 : brake ? 0.52 : 0.14;
     this.rpm += (targetRpm - this.rpm) * Math.min(1, clampedDt * 8);
     const speedRatio = Math.min(1, Math.abs(this.vx) / this.maxSpeedPx);
-    this.boost += ((gas ? speedRatio : 0) - this.boost) * Math.min(1, clampedDt * 5);
+    if (this.nitroTimer > 0) {
+      this.nitroTimer = Math.max(0, this.nitroTimer - clampedDt);
+    }
+    const targetBoost = this.nitroTimer > 0 ? 1.0 : gas ? speedRatio : 0;
+    this.boost += (targetBoost - this.boost) * Math.min(1, clampedDt * 6);
 
     // 4x physics sub-stepping for smooth suspension travel, hill launches, and balanced braking
     const subSteps = 4;
@@ -344,6 +361,25 @@ export class GameSimulation {
           torque += this.vehicle.airTorque * 1.15;
         } else {
           torque -= this.omega * 0.9;
+        }
+      }
+
+      // Active Nitro Booster thrust & exhaust flames
+      if (this.nitroTimer > 0 && this.fuel > 0) {
+        const nitroThrust = this.vehicle.mass * 1250;
+        fx += Math.cos(this.angle) * nitroThrust;
+        fy += Math.sin(this.angle) * nitroThrust * 0.35;
+        if (stepIdx === 0) {
+          const tail = this.localToWorld(-this.vehicle.chassisWidth * 0.52, 2);
+          this.emitParticle(
+            tail.x,
+            tail.y,
+            -Math.cos(this.angle) * (160 + Math.random() * 120),
+            -Math.sin(this.angle) * 60 + (Math.random() - 0.5) * 45,
+            Math.random() < 0.5 ? '#38bdf8' : '#facc15',
+            4.5 + Math.random() * 4,
+            0.28
+          );
         }
       }
 

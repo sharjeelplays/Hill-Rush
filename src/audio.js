@@ -303,6 +303,11 @@ class SoundManager {
     setTimeout(() => this.playTone(1396, 0.14, 'triangle', 0.14), 55);
   }
 
+  playNitro() {
+    this.playTone(220, 0.25, 'sawtooth', 0.14, 680);
+    setTimeout(() => this.playTone(520, 0.35, 'triangle', 0.12, 920), 90);
+  }
+
   playFuel() {
     this.playTone(320, 0.12, 'triangle', 0.16, 620);
     setTimeout(() => this.playTone(540, 0.16, 'sine', 0.14, 880), 90);

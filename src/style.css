@@ -924,3 +924,51 @@ body,
 .hidden {
   display: none !important;
 }
+
+.nitro-btn {
+  pointer-events: auto;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 3px solid #38bdf8;
+  background: radial-gradient(circle at 35% 30%, #0284c7, #0f172a);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #082f49, 0 0 14px rgba(56, 189, 248, 0.45);
+  transition: transform 0.08s ease, opacity 0.15s ease;
+}
+.nitro-btn:active,
+.nitro-btn.active {
+  transform: scale(0.93);
+  border-color: #facc15;
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.85);
+}
+.nitro-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+  box-shadow: none;
+}
+.nitro-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.nitro-count {
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #fde047;
+}
+.champion-banner {
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.22), rgba(245, 158, 11, 0.35), rgba(250, 204, 21, 0.22));
+  border: 2px solid #facc15;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 900;
+  font-size: 0.88rem;
+  color: #fef08a;
+  letter-spacing: 0.5px;
+  text-align: center;
+}

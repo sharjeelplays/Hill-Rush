@@ -168,6 +168,10 @@
           </button>
 
           <div class="gauges-center">
+            <button id="btn-nitro" class="nitro-btn" aria-label="Activate Nitro Booster" title="Nitro Booster (Shift / B)">
+              <span class="nitro-icon">🚀</span>
+              <span id="hud-nitro-count" class="nitro-count">0</span>
+            </button>
             <div class="dial-gauge">
               <svg viewBox="0 0 100 70" class="dial-svg">
                 <path d="M 14 58 A 36 36 0 1 1 86 58" fill="none" stroke="#334155" stroke-width="8" />
@@ -214,6 +218,7 @@
           </div>
           <div class="summary-details">
             <h2 id="gameover-reason" class="gameover-title">OUT OF FUEL</h2>
+            <div id="champion-banner" class="champion-banner hidden">🏆 GRAND CHAMPION — ALL 57 LEVELS CONQUERED!</div>
             <div class="summary-stats">
               <div class="sum-row">👑 <span id="sum-record">DISTANCE: 0m</span></div>
               <div class="sum-row gem-text">◆ <span id="sum-gems">+0 GEMS</span></div>

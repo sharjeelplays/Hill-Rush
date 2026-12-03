@@ -66,6 +66,9 @@ const needleRpm = document.getElementById('needle-rpm');
 const needleBoost = document.getElementById('needle-boost');
 const pedalBrake = document.getElementById('pedal-brake');
 const pedalGas = document.getElementById('pedal-gas');
+const btnNitro = document.getElementById('btn-nitro');
+const hudNitroCount = document.getElementById('hud-nitro-count');
+const championBanner = document.getElementById('champion-banner');
 
 
 function formatTimeMMSS(sec) {
@@ -410,6 +413,11 @@ function startRun() {
   sim.onCoin = (val) => sound.playCoin(val);
   sim.onGem = () => sound.playGem();
   sim.onFuel = () => sound.playFuel();
+  sim.onNitro = () => {
+    appState.boosters = Math.max(0, appState.boosters - 1);
+    saveState(appState);
+    sound.playNitro();
+  };
   sim.onTrick = (big) => sound.playTrick(big);
   sim.onLevelComplete = () => sound.playLevelUp();
   sim.onStageComplete = (prize) => {
@@ -474,6 +482,9 @@ function updateHud() {
 
   setNeedleAngle(needleRpm, sim.rpm);
   setNeedleAngle(needleBoost, sim.boost);
+  hudNitroCount.textContent = String(sim.boostersAvailable);
+  btnNitro.disabled = sim.boostersAvailable <= 0 && sim.nitroTimer <= 0;
+  btnNitro.classList.toggle('active', sim.nitroTimer > 0);
 }
 
 function gameLoop(now) {
@@ -535,8 +546,18 @@ function handleGameOver(reason) {
   const stageIdx = STAGES.findIndex((s) => s.id === stage.id);
   const hasNext = stageIdx >= 0 && stageIdx + 1 < STAGES.length;
 
-  if (sim.stageCompleted) {
-    nextBtn.classList.toggle('hidden', !hasNext);
+  const isFinalClear = sim.stageCompleted && !hasNext;
+  championBanner.classList.toggle('hidden', !isFinalClear);
+  if (isFinalClear) {
+    gameOverReason.textContent = 'ALL 57 LEVELS COMPLETE! 🏆';
+    nextBtn.classList.remove('hidden');
+    nextBtn.textContent = 'REPLAY LEVEL 1 ▶';
+    againBtn.classList.remove('hidden');
+    contBtn.textContent = 'MENU';
+    contBtn.classList.add('menu-sec');
+  } else if (sim.stageCompleted) {
+    nextBtn.textContent = 'NEXT LEVEL ▶';
+    nextBtn.classList.remove('hidden');
     againBtn.classList.remove('hidden');
     contBtn.textContent = 'MENU';
     contBtn.classList.add('menu-sec');
@@ -589,6 +610,9 @@ document.getElementById('btn-next-level').addEventListener('click', () => {
     const idx = STAGES.findIndex((s) => s.id === sim.stage.id);
     if (idx >= 0 && idx + 1 < STAGES.length) {
       appState.selectedStage = STAGES[idx + 1].id;
+      saveState(appState);
+    } else {
+      appState.selectedStage = STAGES[0].id;
       saveState(appState);
     }
   }
@@ -672,8 +696,8 @@ document.getElementById('btn-settings').addEventListener('click', () => {
        </div>
        <input id="vol-slider" type="range" min="0" max="100" value="${volPct}" style="width:100%;accent-color:#facc15;cursor:pointer;" />
      </div>
-     <p><strong>Desktop Controls:</strong> Arrow Keys (Left/Right) or A / D to Brake &amp; Gas. Space/P to Pause.</p>
-     <p style="margin-top:8px;"><strong>Mobile Controls:</strong> Touch &amp; hold BRAKE and GAS pedals.</p>`,
+     <p><strong>Desktop Controls:</strong> Arrow Keys (Left/Right) or A / D to Brake &amp; Accelerate. Shift / B for Nitro Booster. Esc / P to Pause.</p>
+     <p style="margin-top:8px;"><strong>Mobile Controls:</strong> Touch &amp; hold BRAKE and ACCELERATE pedals, tap 🚀 for Nitro Booster.</p>`,
     [
       {
         label: appState.muted ? 'SOUND: OFF' : 'SOUND: ON',
@@ -733,6 +757,11 @@ function bindPedal(el, key) {
 bindPedal(pedalGas, 'gas');
 bindPedal(pedalBrake, 'brake');
 
+btnNitro.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  if (sim && !isPaused) sim.activateNitro();
+});
+
 // Keyboard Controls
 window.addEventListener('keydown', (e) => {
   if (e.code === 'ArrowRight' || e.code === 'KeyD') {
@@ -741,6 +770,10 @@ window.addEventListener('keydown', (e) => {
   } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
     input.brake = true;
     pedalBrake.classList.add('pressed');
+  } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyB') {
+    if (gameScreen.classList.contains('active') && sim && !isPaused) {
+      sim.activateNitro();
+    }
   } else if (e.code === 'Escape' || e.code === 'KeyP') {
     if (gameScreen.classList.contains('active') && !sim?.gameOver) {
       document.getElementById('btn-pause').click();
